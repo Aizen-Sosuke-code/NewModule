@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+
+interface NEWModule
+{
+    string Name { get; }
+    void Receive(string message);
+}
+
+class Mediator
+{
+    private List<NEWModule> modules = new List<NEWModule>();
+
+    public void Register(NEWModule module)
+    {
+        modules.Add(module);
+        Console.WriteLine($"{module.Name} зарегистрирован.");
+    }
+
+    public void Send(string message, NEWModule sender)
+    {
+        foreach (var module in modules)
+        {
+            if (module != sender)
+            {
+                module.Receive(message);
+            }
+        }
+    }
+}
+
+class UserModule : NEWModule
+{
+    private Mediator mediator;
+    public string Name => "UserModule";
+
+    public UserModule(Mediator mediator)
+    {
+        this.mediator = mediator;
+    }
+
+    public void Send(string message)
+    {
+        mediator.Send(message, this);
+    }
+
+    public void Receive(string message)
+    {
+        Console.WriteLine($"UserModule получил: {message}");
+    }
+}
+
+class PaymentModule : NEWModule
+{
+    public string Name => "PaymentModule";
+
+    public void Receive(string message)
+    {
+        Console.WriteLine($"PaymentModule получил: {message}");
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Mediator mediator = new Mediator();
+
+        UserModule user = new UserModule(mediator);
+        PaymentModule payment = new PaymentModule();
+
+        mediator.Register(user);
+        mediator.Register(payment);
+
+        user.Send("Новый заказ создан");
+    }
+}
